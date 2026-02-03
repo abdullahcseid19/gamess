@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Simple Runner Game</title>
+    <style>
+        body {
+            margin: 0;
+            background: #222;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: Arial, sans-serif;
+            color: white;
+        }
+
+        #game {
+            width: 400px;
+            height: 500px;
+            background: #555;
+            position: relative;
+            overflow: hidden;
+            border: 4px solid #fff;
+        }
+
+        #player {
+            width: 40px;
+            height: 40px;
+            background: red;
+            position: absolute;
+            bottom: 10px;
+            left: 180px;
+        }
+
+        .obstacle {
+            width: 40px;
+            height: 40px;
+            background: black;
+            position: absolute;
+            top: -40px;
+        }
+
+        #score {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game">
+    <div id="score">Score: 0</div>
+    <div id="player"></div>
+</div>
+
+<script>
+    const game = document.getElementById("game");
+    const player = document.getElementById("player");
+    const scoreText = document.getElementById("score");
+
+    let score = 0;
+    let gameOver = false;
+
+    // Player movement
+    document.addEventListener("keydown", function (e) {
+        let left = player.offsetLeft;
+
+        if (e.key === "ArrowLeft" && left > 0) {
+            player.style.left = left - 20 + "px";
+        }
+
+        if (e.key === "ArrowRight" && left < 360) {
+            player.style.left = left + 20 + "px";
+        }
+    });
+
+    // Create obstacle
+    function createObstacle() {
+        if (gameOver) return;
+
+        const obstacle = document.createElement("div");
+        obstacle.classList.add("obstacle");
+        obstacle.style.left = Math.floor(Math.random() * 10) * 40 + "px";
+        game.appendChild(obstacle);
+
+        let obstacleInterval = setInterval(() => {
+            let top = obstacle.offsetTop;
+            obstacle.style.top = top + 5 + "px";
+
+            // Collision check
+            if (
+                top > 440 &&
+                obstacle.offsetLeft === player.offsetLeft
+            ) {
+                alert("Game Over! Score: " + score);
+                gameOver = true;
+                clearInterval(obstacleInterval);
+                location.reload();
+            }
+
+            // Remove obstacle
+            if (top > 500) {
+                obstacle.remove();
+                clearInterval(obstacleInterval);
+                score++;
+                scoreText.innerText = "Score: " + score;
+            }
+        }, 20);
+    }
+
+    setInterval(createObstacle, 1000);
+</script>
+
+</body>
+</html>
